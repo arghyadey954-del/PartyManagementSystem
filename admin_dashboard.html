@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Excel & Counter Dashboard | CampusParty</title>
+    
+    <!-- Bootstrap 5.3 CSS via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS (xlsx) CDN for Real Client-Side Excel (.xlsx) Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Custom Styles -->
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- ADMIN DASHBOARD (Future: admin_dashboard.jsp) -->
+    <div id="adminDashboardView" class="dashboard-wrapper">
+        <div class="sidebar-backdrop" onclick="toggleSidebar('adminSidebar')"></div>
+
+        <!-- Admin Sidebar -->
+        <aside id="adminSidebar" class="sidebar d-flex flex-column p-3">
+            <div class="d-flex align-items-center gap-2 px-2 py-3 border-bottom border-secondary border-opacity-25 mb-3">
+                <div class="bg-warning text-dark rounded-3 p-2">
+                    <i class="bi bi-shield-lock-fill fs-5"></i>
+                </div>
+                <div>
+                    <h6 class="text-white fw-bold mb-0">CampusParty</h6>
+                    <small class="text-warning" style="font-size: 0.72rem;">Admin & Excel Control</small>
+                </div>
+            </div>
+
+            <nav class="nav flex-column flex-grow-1">
+                <a class="nav-link active" onclick="switchAdminTab('adminExcelTab', this)">
+                    <i class="bi bi-file-earmark-spreadsheet-fill"></i> Registrations & Excel (.xlsx)
+                </a>
+                <a class="nav-link" onclick="switchAdminTab('adminCounterTab', this)">
+                    <i class="bi bi-qr-code-scan"></i> Food Counter & Coupon Tracker
+                </a>
+                <a class="nav-link" onclick="switchAdminTab('adminEventsTab', this)">
+                    <i class="bi bi-calendar2-plus-fill"></i> Manage Party Events & Fees
+                </a>
+            </nav>
+
+            <!-- Quick Role Switcher & Logout -->
+            <div class="pt-3 border-top border-secondary border-opacity-25">
+                <a href="student_dashboard.html" class="btn btn-outline-info btn-sm w-100 mb-2 rounded-3">
+                    <i class="bi bi-mortarboard me-1"></i> Switch to Student View
+                </a>
+                <a href="index.html" class="btn btn-danger btn-sm w-100 rounded-3">
+                    <i class="bi bi-box-arrow-left me-1"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Admin Main Content -->
+        <div class="main-content">
+            <header class="bg-white border-bottom px-4 py-3 d-flex align-items-center justify-content-between sticky-top">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-outline-secondary d-lg-none" onclick="toggleSidebar('adminSidebar')">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div>
+                        <h5 class="fw-bold mb-0" id="adminHeaderTitle">Student Registrations & Excel (.xlsx) Sheet</h5>
+                        <small class="text-muted">Admin Exclusive Data & Verification Portal</small>
+                    </div>
+                </div>
+                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-semibold">
+                    <i class="bi bi-shield-fill-check me-1"></i> Admin Access Only
+                </span>
+            </header>
+
+            <main class="p-4">
+                <!-- ADMIN KPI METRICS ROW -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card stat-card p-3 bg-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted fw-semibold">Total Registered Students</small>
+                                    <h3 class="fw-bold mb-0 mt-1" id="kpiTotalStudents">0</h3>
+                                </div>
+                                <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-3">
+                                    <i class="bi bi-people-fill fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card stat-card p-3 bg-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted fw-semibold">Verified Paid Students</small>
+                                    <h3 class="fw-bold mb-0 mt-1 text-success" id="kpiPaidStudents">0</h3>
+                                </div>
+                                <div class="bg-success bg-opacity-10 text-success p-3 rounded-3">
+                                    <i class="bi bi-patch-check-fill fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card stat-card p-3 bg-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted fw-semibold">Total Fees Collected</small>
+                                    <h3 class="fw-bold mb-0 mt-1 text-primary" id="kpiFeesCollected">₹0</h3>
+                                </div>
+                                <div class="bg-info bg-opacity-10 text-info p-3 rounded-3">
+                                    <i class="bi bi-currency-rupee fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card stat-card p-3 bg-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted fw-semibold">Coupons Issued / Redeemed</small>
+                                    <h3 class="fw-bold mb-0 mt-1 text-warning" id="kpiCouponsRatio">0 / 0</h3>
+                                </div>
+                                <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-3">
+                                    <i class="bi bi-ticket-perforated-fill fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 1: REGISTRATIONS & EXCEL (.XLSX) SHEET MANAGER -->
+                <div id="adminExcelTab" class="admin-tab-pane">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                        <div class="excel-sheet-header p-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-file-earmark-excel-fill fs-4"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-0">College_Party_Registrations_2026.xlsx</h6>
+                                    <small class="opacity-75">Admin-Only Master Sheet (Google Form & Web Portal Sync)</small>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button onclick="simulateGoogleFormSync('admin')" class="btn btn-light btn-sm fw-semibold rounded-3">
+                                    <i class="bi bi-google text-primary me-1"></i> Simulate Google Form Entry
+                                </button>
+                                <button onclick="exportToExcelXLSX()" class="btn btn-warning btn-sm fw-bold text-dark rounded-3">
+                                    <i class="bi bi-download me-1"></i> Export to Excel (.xlsx)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-light border-bottom d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                            <input type="text" id="adminSheetSearch" class="form-control form-control-sm w-auto flex-grow-1" style="max-width: 340px;" placeholder="Search Roll No, Name, Dept, or Coupon Code..." onkeyup="renderAdminExcelTable()">
+                            <select id="adminPayFilter" class="form-select form-select-sm w-auto" onchange="renderAdminExcelTable()">
+                                <option value="all">All Payment Statuses</option>
+                                <option value="Paid">Paid (Coupon Issued)</option>
+                                <option value="Pending">Payment Pending</option>
+                            </select>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover align-middle mb-0 excel-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Student ID</th>
+                                        <th>Full Name</th>
+                                        <th>Roll No</th>
+                                        <th>Dept / Sem</th>
+                                        <th>Phone & Email</th>
+                                        <th>Source</th>
+                                        <th>Party Event</th>
+                                        <th>Meal Type</th>
+                                        <th>Payment</th>
+                                        <th>Txn ID</th>
+                                        <th>Coupon Code</th>
+                                        <th>Food Status</th>
+                                        <th>Admin Verify</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminExcelTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: FOOD COUNTER COUPON SCANNER & TRACKER -->
+                <div id="adminCounterTab" class="admin-tab-pane d-none">
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                                <h5 class="fw-bold mb-2"><i class="bi bi-qr-code-scan text-primary me-2"></i>Venue Food Counter Verifier</h5>
+                                <p class="text-muted small mb-3">
+                                    Scan or enter the student's printed Food Coupon Code at the party food counter to validate payment and mark the meal as served.
+                                </p>
+                                <form action="CouponServlet" method="POST" onsubmit="handleVerifyCouponCounter(event)" class="mb-3">
+                                    <label class="form-label small fw-semibold">Enter Food Coupon Code</label>
+                                    <div class="input-group input-group-lg">
+                                        <input type="text" id="counterCouponInput" name="couponCode" class="form-control text-uppercase fw-bold" placeholder="e.g. PARTY-FD-2026-841" required>
+                                        <button type="submit" class="btn btn-primary fw-semibold px-4">Verify & Redeem</button>
+                                    </div>
+                                </form>
+                                <div id="counterResultBox" class="d-none p-3 rounded-3 border"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                                <h6 class="fw-bold mb-3">Issued Food Coupons Quick-Test List</h6>
+                                <p class="text-muted small">Click any coupon code below to test validation at the food counter:</p>
+                                <div class="list-group list-group-flush" id="issuedCouponsQuickList"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: MANAGE PARTY EVENTS & INVITATION FEES -->
+                <div id="adminEventsTab" class="admin-tab-pane d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-0">College Party Events & Invitation Fees</h5>
+                            <small class="text-muted">Create or update party events and set invitation + meal pass fees.</small>
+                        </div>
+                        <button class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#addPartyEventModal">
+                            <i class="bi bi-plus-circle me-1"></i> Create New Party Event
+                        </button>
+                    </div>
+                    <div class="row g-4" id="adminPartiesGrid"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Party Event Modal (Admin) -->
+    <div class="modal fade" id="addPartyEventModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Create New College Party Event</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form onsubmit="handleAddPartyEvent(event)">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Party / Event Title</label>
+                            <input type="text" class="form-control rounded-3" id="newPartyTitle" placeholder="e.g., Winter DJ & Bonfire Night 2026" required>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Venue</label>
+                                <input type="text" class="form-control rounded-3" id="newPartyVenue" placeholder="Open Air Plaza" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Date</label>
+                                <input type="date" class="form-control rounded-3" id="newPartyDate" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Food Coupon Menu Details</label>
+                            <input type="text" class="form-control rounded-3" id="newPartyMenu" placeholder="e.g., Starter Platter, Biryani/Pulao, Ice Cream" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Party Invitation Fee (₹)</label>
+                            <input type="number" class="form-control rounded-3" id="newPartyFee" placeholder="350" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary fw-semibold rounded-3 px-4">Publish Party</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

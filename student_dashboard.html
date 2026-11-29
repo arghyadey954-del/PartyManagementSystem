@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | CampusParty</title>
+    
+    <!-- Bootstrap 5.3 CSS via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom Styles -->
+    <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- STUDENT DASHBOARD (Future: student_dashboard.jsp) -->
+    <div id="studentDashboardView" class="dashboard-wrapper">
+        <div class="sidebar-backdrop" onclick="toggleSidebar('studentSidebar')"></div>
+
+        <!-- Student Sidebar -->
+        <aside id="studentSidebar" class="sidebar d-flex flex-column p-3">
+            <div class="d-flex align-items-center gap-2 px-2 py-3 border-bottom border-secondary border-opacity-25 mb-3">
+                <div class="bg-info text-dark rounded-3 p-2">
+                    <i class="bi bi-balloon-heart-fill fs-5"></i>
+                </div>
+                <div>
+                    <h6 class="text-white fw-bold mb-0">CampusParty</h6>
+                    <small class="text-info" style="font-size: 0.72rem;">Student Party & Coupon Portal</small>
+                </div>
+            </div>
+
+            <nav class="nav flex-column flex-grow-1">
+                <a class="nav-link active" onclick="switchStudentTab('studentPartiesTab', this)">
+                    <i class="bi bi-stars"></i> College Parties & Events
+                </a>
+                <a class="nav-link" onclick="switchStudentTab('studentRegFormTab', this)">
+                    <i class="bi bi-ui-checks"></i> Party Registration Form
+                </a>
+                <a class="nav-link" onclick="switchStudentTab('studentCouponsTab', this)">
+                    <i class="bi bi-ticket-perforated-fill"></i> My Payments & Food Coupons
+                </a>
+                <a class="nav-link" onclick="switchStudentTab('studentProfileTab', this)">
+                    <i class="bi bi-person-vcard"></i> My Student Profile
+                </a>
+            </nav>
+
+            <!-- Quick Role Switcher & Logout -->
+            <div class="pt-3 border-top border-secondary border-opacity-25">
+                <a href="admin_dashboard.html" class="btn btn-outline-warning btn-sm w-100 mb-2 rounded-3">
+                    <i class="bi bi-file-earmark-spreadsheet me-1"></i> Switch to Admin (.xlsx)
+                </a>
+                <a href="index.html" class="btn btn-danger btn-sm w-100 rounded-3">
+                    <i class="bi bi-box-arrow-left me-1"></i> Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- Student Main Content -->
+        <div class="main-content">
+            <header class="bg-white border-bottom px-4 py-3 d-flex align-items-center justify-content-between sticky-top">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-outline-secondary d-lg-none" onclick="toggleSidebar('studentSidebar')">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div>
+                        <h5 class="fw-bold mb-0" id="studentHeaderTitle">College Parties & Events</h5>
+                        <small class="text-muted">Student: <span class="fw-semibold text-dark studentDisplayName">Aarav Sen</span> • Roll No: <span class="fw-semibold text-primary studentDisplayRoll">CSE-2023-042</span></small>
+                    </div>
+                </div>
+                <span class="badge badge-soft-info px-3 py-2 rounded-pill fw-semibold">
+                    <i class="bi bi-mortarboard-fill me-1"></i> Student Portal
+                </span>
+            </header>
+
+            <main class="p-4">
+                <!-- TAB 1: BROWSE UPCOMING COLLEGE PARTIES -->
+                <div id="studentPartiesTab" class="student-tab-pane">
+                    <div class="alert alert-primary border-0 rounded-4 shadow-sm d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-info-circle-fill fs-3 text-primary"></i>
+                            <div>
+                                <h6 class="fw-bold mb-1">Simple 3-Step Student Process</h6>
+                                <p class="small mb-0"><strong>1.</strong> Register via Web Form or Google Form Sync &rarr; <strong>2.</strong> Pay Invitation Fee Online &rarr; <strong>3.</strong> Print your official <strong>Food Coupon</strong> for the venue food counter!</p>
+                            </div>
+                        </div>
+                        <button onclick="switchStudentTab('studentRegFormTab', document.querySelectorAll('#studentSidebar .nav-link')[1])" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">
+                            Open Registration Form <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+
+                    <div class="row g-4" id="studentPartiesGrid"></div>
+                </div>
+
+                <!-- TAB 2: STEP 1 PARTY REGISTRATION FORM (WEB + GOOGLE FORM SYNC OPTION) -->
+                <div id="studentRegFormTab" class="student-tab-pane d-none">
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <div class="card border-0 shadow-sm rounded-4 p-4">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                    <div>
+                                        <h5 class="fw-bold mb-0"><i class="bi bi-pencil-square text-primary me-2"></i>Party Registration Form</h5>
+                                        <small class="text-muted">Submitted credentials & details automatically sync to the Admin's Excel (<code>.xlsx</code>) sheet.</small>
+                                    </div>
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill">
+                                        <i class="bi bi-file-earmark-excel-fill me-1"></i> Syncs to Admin .xlsx
+                                    </span>
+                                </div>
+
+                                <!-- Future Java Servlet Action: RegisterServlet -->
+                                <form id="studentPartyRegForm" action="RegisterServlet" method="POST" onsubmit="handleStudentPartyRegSubmit(event)">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">Student Full Name</label>
+                                            <input type="text" class="form-control rounded-3" name="fullName" id="formStuName" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">University Roll No.</label>
+                                            <input type="text" class="form-control rounded-3" name="rollNo" id="formStuRoll" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-semibold">Department</label>
+                                            <input type="text" class="form-control rounded-3" name="department" id="formStuDept" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-semibold">Semester</label>
+                                            <select class="form-select rounded-3" name="semester" id="formStuSem">
+                                                <option>1st Sem</option>
+                                                <option>3rd Sem</option>
+                                                <option selected>5th Sem</option>
+                                                <option>7th Sem</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-semibold">Phone / WhatsApp</label>
+                                            <input type="tel" class="form-control rounded-3" name="phone" id="formStuPhone" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">College Email ID</label>
+                                            <input type="email" class="form-control rounded-3" name="email" id="formStuEmail" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">Select College Party / Event</label>
+                                            <select class="form-select rounded-3" name="partyId" id="formPartySelect" onchange="updateRegFeePreview()" required></select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">Food Coupon Meal Preference</label>
+                                            <select class="form-select rounded-3" name="mealPreference" id="formMealPref" required>
+                                                <option value="Veg Meal">Veg Meal (Paneer Special)</option>
+                                                <option value="Non-Veg Meal">Non-Veg Meal (Chicken Special)</option>
+                                                <option value="Jain Meal">Jain Meal (No Onion / Garlic)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">Invitation Fee Payment Mode</label>
+                                            <select class="form-select rounded-3" name="paymentChoice" id="formPayChoice">
+                                                <option value="pay_now">Pay Invitation Fee Online Now (Instant Coupon)</option>
+                                                <option value="pay_later">Submit Registration Only (Pay Fee Later)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 d-flex flex-wrap gap-2">
+                                        <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold rounded-3">
+                                            <i class="bi bi-check2-circle me-1"></i> Submit Registration (<span id="regBtnFeeLabel">₹300</span>)
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Google Form Integration Info Card -->
+                        <div class="col-lg-4">
+                            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                    <div class="bg-primary bg-opacity-10 text-primary p-2 rounded-3">
+                                        <i class="bi bi-google fs-4"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0">Google Form Sync Option</h6>
+                                        <small class="text-muted">Step 1 & 2 Workflow</small>
+                                    </div>
+                                </div>
+                                <p class="small text-muted">
+                                    Prefer submitting through our official College Party Google Form? Responses collected via Google Forms are automatically appended to the Admin's master Excel (<code>.xlsx</code>) spreadsheet.
+                                </p>
+                                <div class="p-3 bg-light rounded-3 small mb-3">
+                                    <div class="fw-semibold text-dark mb-1">Google Form Endpoint (Mock):</div>
+                                    <code class="text-primary d-block text-break">https://forms.gle/CampusParty2026Reg</code>
+                                </div>
+                                <button type="button" onclick="simulateGoogleFormSync('student')" class="btn btn-outline-primary w-100 rounded-3 fw-semibold mt-auto">
+                                    <i class="bi bi-cloud-arrow-down-fill me-1"></i> Simulate Google Form Submission
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: MY REGISTRATIONS, ONLINE PAYMENTS & PRINTABLE FOOD COUPONS -->
+                <div id="studentCouponsTab" class="student-tab-pane d-none">
+                    <div class="card border-0 shadow-sm rounded-4 p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <div>
+                                <h5 class="fw-bold mb-0">My Party Registrations & Food Coupons</h5>
+                                <small class="text-muted">Track your status: Registered (Synced to Excel) &rarr; Payment Pending &rarr; Paid &amp; Food Coupon Unlocked.</small>
+                            </div>
+                            <button class="btn btn-primary btn-sm rounded-pill px-3" onclick="switchStudentTab('studentRegFormTab', document.querySelectorAll('#studentSidebar .nav-link')[1])">
+                                <i class="bi bi-plus-lg me-1"></i> New Party Registration
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Party Event & Source</th>
+                                        <th>Meal Type</th>
+                                        <th>Invitation Fee</th>
+                                        <th>Workflow Status</th>
+                                        <th>Food Coupon Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentCouponsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: STUDENT PROFILE -->
+                <div id="studentProfileTab" class="student-tab-pane d-none">
+                    <div class="col-md-7">
+                        <div class="card border-0 shadow-sm rounded-4 p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-person-badge text-primary me-2"></i>Student Credentials & Profile</h5>
+                            <form onsubmit="handleStudentProfileSave(event)">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Full Name</label>
+                                        <input type="text" class="form-control rounded-3" id="profStuName" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Roll Number</label>
+                                        <input type="text" class="form-control rounded-3" id="profStuRoll" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Department</label>
+                                        <input type="text" class="form-control rounded-3" id="profStuDept" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Semester</label>
+                                        <input type="text" class="form-control rounded-3" id="profStuSem" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Phone / WhatsApp</label>
+                                        <input type="tel" class="form-control rounded-3" id="profStuPhone" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">College Email</label>
+                                        <input type="email" class="form-control rounded-3" id="profStuEmail" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary rounded-3 px-4 mt-4">Save Student Details</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Simulated Online Payment Modal (Step 3) -->
+    <div class="modal fade" id="paymentModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-credit-card-2-front-fill text-success me-2"></i>Online Invitation Fee Payment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="PaymentServlet" method="POST" onsubmit="confirmSimulatedPayment(event)">
+                    <div class="modal-body">
+                        <input type="hidden" id="payRegId" name="registrationId">
+                        <div class="p-3 bg-light rounded-3 mb-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted d-block">Student Registration</small>
+                                <strong id="payRefLabel">STU-101 • Freshers Welcome Party</strong>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted d-block">Invitation Fee</small>
+                                <strong class="fs-4 text-primary" id="payAmountLabel">₹300</strong>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Select Payment Option</label>
+                            <select class="form-select rounded-3" name="paymentMode">
+                                <option>UPI / QR Code (GPay / PhonePe / Paytm)</option>
+                                <option>Student Debit / Credit Card</option>
+                                <option>NetBanking</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">UPI ID / Card Reference</label>
+                            <input type="text" class="form-control rounded-3" name="payerRef" value="aarav.cse@okicici" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success fw-semibold rounded-3 px-4">
+                            <i class="bi bi-lock-fill me-1"></i> Pay & Generate Food Coupon
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Official Printable Food Coupon Modal (Step 4) -->
+    <div class="modal fade" id="foodCouponModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-0 no-print-btn">
+                    <h5 class="modal-title fw-bold text-success"><i class="bi bi-patch-check-fill me-2"></i>Official Party Food Coupon</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body pt-0">
+                    <!-- PRINTABLE COUPON AREA START -->
+                    <div id="printableCouponArea" class="food-coupon-ticket shadow-sm">
+                        <div class="food-coupon-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-warning text-dark fw-bold mb-1">PAID INVITATION & MEAL PASS</span>
+                                <h5 class="fw-bold mb-0">CampusParty Catering</h5>
+                                <small class="opacity-75">College Student Party Food Coupon</small>
+                            </div>
+                            <i class="bi bi-cup-hot-fill fs-1 text-warning"></i>
+                        </div>
+
+                        <div class="p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div>
+                                    <small class="text-muted text-uppercase d-block" style="font-size: 0.7rem;">Party Event</small>
+                                    <h6 class="fw-bold mb-0 text-dark" id="cpPartyName">Annual Freshers Welcome Party 2026</h6>
+                                </div>
+                                <span class="badge badge-soft-success px-3 py-2 rounded-pill fw-bold" id="cpMealType">Veg Meal</span>
+                            </div>
+
+                            <div class="row g-2 small mb-3">
+                                <div class="col-6">
+                                    <span class="text-muted d-block">Student Name</span>
+                                    <strong id="cpStudentName">Aarav Sen</strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-muted d-block">Roll No & Dept</span>
+                                    <strong id="cpRollDept">CSE-2023-042 (CSE)</strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-muted d-block">Event Date & Venue</span>
+                                    <strong id="cpDateVenue">2026-12-05 • Main Auditorium</strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-muted d-block">Menu Included</span>
+                                    <strong class="text-primary" id="cpMenu">Gala Dinner Buffet + Dessert</strong>
+                                </div>
+                            </div>
+
+                            <div class="text-center my-2">
+                                <span class="valid-meal-stamp">VALID FOR 1 MEAL AT FOOD COUNTER</span>
+                            </div>
+
+                            <div class="coupon-stub-divider pt-3 mt-3 text-center">
+                                <small class="text-muted text-uppercase d-block mb-1" style="font-size: 0.7rem;">Present Printed Coupon at Food Counter</small>
+                                <div class="barcode-bars mb-2"></div>
+                                <div class="fw-bold fs-5 text-dark" id="cpUniqueCode">PARTY-FD-2026-841</div>
+                                <small class="text-success fw-semibold" id="cpTxnInfo">Payment Verified • Txn #TXN-908412</small>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- PRINTABLE COUPON AREA END -->
+                </div>
+                <div class="modal-footer border-0 no-print-btn">
+                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Close</button>
+                    <button type="button" onclick="window.print()" class="btn btn-primary fw-semibold rounded-3 px-4">
+                        <i class="bi bi-printer-fill me-1"></i> Print Food Coupon
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/student.js"></script>
+</body>
+</html>
